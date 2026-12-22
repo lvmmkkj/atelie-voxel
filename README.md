@@ -49,3 +49,7 @@ node core.test.js
 ```
 
 Projeto de fãs, sem vínculo com a Mojang ou a Microsoft.
+
+## Licença
+
+[MIT](LICENSE).
