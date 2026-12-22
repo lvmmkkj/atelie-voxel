@@ -8,3 +8,4 @@ $recursos += 1..4 | ForEach-Object { "/resource:$PSScriptRoot\img\foto$_.jpg,fot
 & $csc /nologo /codepage:65001 /target:winexe /optimize+ "/win32icon:$raiz\icon.ico" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:Microsoft.CSharp.dll "/out:$raiz\dist\Instalador-Estudio-de-Cosmeticos.exe" $recursos "$PSScriptRoot\Instalador.cs"
 if ($LASTEXITCODE) { throw "Falha ao compilar ($LASTEXITCODE)" }
 Write-Host "Pronto: $raiz\dist\Instalador-Estudio-de-Cosmeticos.exe"
+& "$PSScriptRoot\sign.ps1"

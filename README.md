@@ -46,7 +46,6 @@ node core.test.js
 
 ```powershell
 .\installer\build.ps1
-.\installer\sign.ps1
 ```
 
 Projeto de fãs, sem vínculo com a Mojang ou a Microsoft.
