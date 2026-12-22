@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estúdio de Cosméticos Minecraft</title>
+<link rel="icon" href="icon.ico">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+  :root { --glass: #171a2bcc; --card: #ffffff0a; --line: #ffffff17; --text: #f2f3fc; --dim: #a3a8c8; --accent: #8b7bff; --accent2: #4cd3f0; --grad: linear-gradient(135deg, #8b7bff, #4cd3f0); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 13px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--text); height: 100vh; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #343a72 0%, #171a33 45%, #090a14 100%); }
+  button, select, input { font: inherit; color: inherit; background: #ffffff0f; border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; transition: background .15s, border-color .15s, transform .12s, box-shadow .15s; }
+  button { cursor: pointer; } button:hover { background: #ffffff1f; border-color: #ffffff3a; } button:active { transform: scale(.95); }
+  select option, select optgroup { background: #1b1e30; }
+  :focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+  button.on, .primary { background: var(--grad); border-color: transparent; color: #0c0b1e; font-weight: 700; box-shadow: 0 4px 18px #6f7cff66; }
+  input[type=color] { padding: 3px; width: 52px; height: 40px; }
+  input[type=number] { width: 100%; padding: 6px 8px; }
+  input[type=range] { padding: 0; width: 100%; accent-color: var(--accent); background: none; border: 0; }
+
+  #view { position: fixed; inset: 0; }
+  #gl { width: 100%; height: 100%; display: block; touch-action: none; }
+  .glass { background: var(--glass); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 50px #0007; }
+
+  header, .side, .dock > .glass { backdrop-filter: blur(16px); }
+  header { position: fixed; z-index: 4; top: 12px; left: 12px; right: 12px; display: flex; gap: 10px; padding: 9px 12px; align-items: center; flex-wrap: wrap; }
+  .logo { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 9px; margin-right: 6px; }
+  .logo i { width: 30px; height: 30px; border-radius: 9px; background: var(--grad); display: grid; place-items: center; font-style: normal; font-size: 17px; }
+  .seg { display: flex; background: #0006; border-radius: 12px; padding: 3px; gap: 3px; }
+  .seg button { border-color: transparent; }
+  .group { display: flex; gap: 4px; }
+  .push { margin-left: auto; }
+  details#exportMenu { position: relative; }
+  #exportMenu summary { list-style: none; cursor: pointer; border-radius: 10px; padding: 8px 20px; }
+  #exportMenu summary::-webkit-details-marker { display: none; }
+  .menu { position: absolute; right: 0; top: calc(100% + 10px); width: 300px; background: #1a1d30; border: 1px solid var(--line); border-radius: 14px; padding: 8px; box-shadow: 0 16px 40px #000c; display: flex; flex-direction: column; gap: 5px; max-height: 76vh; overflow-y: auto; }
+  .menu button { text-align: left; display: flex; flex-direction: column; }
+  .menu small { color: var(--dim); font-weight: 400; }
+
+  .side { position: fixed; z-index: 3; top: 82px; bottom: 12px; display: flex; flex-direction: column; }
+  #left { left: 12px; width: 336px; flex-direction: row; overflow: hidden; }
+  #right { right: 12px; width: 300px; }
+  @media (max-width: 1100px) { #left { width: 290px; } #right { width: 250px; } .logo span { display: none; } }
+  #cats { display: flex; flex-direction: column; gap: 4px; padding: 8px 6px; border-right: 1px solid var(--line); overflow-y: auto; scrollbar-width: none; }
+  #cats button { width: 64px; padding: 7px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; border-color: transparent; background: transparent; }
+  #cats button:hover { background: #ffffff14; } #cats button.on { background: var(--grad); }
+  #cats b { font-size: 22px; font-weight: 400; line-height: 1.2; }
+  .scroll { flex: 1; min-width: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; scrollbar-color: #ffffff26 transparent; }
+  .scroll > * { flex-shrink: 0; }
+  h2 { font-size: 16px; }
+  h3 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 11px; display: flex; flex-direction: column; gap: 9px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .row.fill > * { flex: 1; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  label { display: flex; flex-direction: column; gap: 4px; color: var(--dim); flex: 1; min-width: 0; }
+  summary { cursor: pointer; color: var(--dim); }
+  details.more > * + * { margin-top: 9px; }
+  .dim { color: var(--dim); }
+
+  #gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  #gallery button, .start button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 14px; font-size: 12px; background: linear-gradient(180deg, #ffffff14, #ffffff05); }
+  #gallery button:hover, .start button:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 10px 24px #6f5cff55; }
+  #gallery canvas { width: 100%; max-width: 110px; aspect-ratio: 4 / 3; filter: drop-shadow(0 5px 5px #0008); }
+
+  .tabs { display: flex; gap: 4px; padding: 6px; border-bottom: 1px solid var(--line); }
+  .tabs button { flex: 1; border-color: transparent; }
+  #right[data-pane=adjust] :is(.p-paint, .p-anim), #right[data-pane=paint] :is(.p-adjust, .p-anim, .p-scope, .noSel), #right[data-pane=anim] :is(.p-adjust, .p-paint) { display: none; }
+  #props { display: flex; flex-direction: column; gap: 12px; }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+  .chips button { padding: 8px 4px; font-size: 12px; }
+  #list { max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+  #list div { padding: 5px 8px; border-radius: 8px; cursor: pointer; display: flex; gap: 8px; align-items: center; }
+  #list div::before { content: ""; width: 11px; height: 11px; border-radius: 4px; background: var(--c); flex-shrink: 0; }
+  #list div:hover { background: #ffffff14; } #list div.on { background: var(--grad); color: #0c0b1e; }
+
+  .dock { position: fixed; z-index: 3; left: 360px; right: 324px; bottom: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+  .dock > * { pointer-events: auto; max-width: 100%; }
+  @media (max-width: 1100px) { .dock { left: 310px; right: 270px; } }
+  #tools { position: fixed; z-index: 3; left: 360px; top: 82px; flex-direction: column; flex-wrap: nowrap; max-height: calc(100vh - 150px); overflow-y: auto; scrollbar-width: none; }
+  @media (max-width: 1100px) { #tools { left: 312px; } }
+  #tools, #viewbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 6px; }
+  #tools button { min-width: 58px; padding: 5px 4px; display: flex; flex-direction: column; align-items: center; font-size: 10.5px; border-color: transparent; }
+  #tools b { font-size: 20px; font-weight: 400; line-height: 1.2; }
+  #viewbar button { padding: 4px 7px; font-size: 11.5px; border-color: transparent; }
+  #hint { color: var(--dim); text-align: center; text-shadow: 0 1px 3px #000; pointer-events: none; }
+  #msg { position: fixed; left: 50%; bottom: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform: translateX(-50%); background: #12402cee; color: #a5ffcb; border: 1px solid #3d9467; border-radius: 99px; padding: 8px 18px; z-index: 9; max-width: 90vw; }
+  #msg:empty { display: none; }
+
+  canvas.pix { image-rendering: pixelated; background: repeating-conic-gradient(#333 0 25%, #222 0 50%) 0 0/16px 16px; border-radius: 6px; touch-action: none; cursor: crosshair; align-self: center; }
+  #capeCanvas { width: min(232px, 100%); aspect-ratio: 10 / 16; }
+  #swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  #swatches button { aspect-ratio: 1; border-radius: 50%; }
+  #swatches button:hover { transform: scale(1.18); }
+
+  dialog { margin: auto; background: #161930; color: var(--text); border: 1px solid var(--line); border-radius: 22px; padding: 26px; width: min(640px, 92vw); box-shadow: 0 30px 90px #000d; }
+  dialog::backdrop { background: #05060dbb; backdrop-filter: blur(6px); }
+  dialog h2 { font-size: 24px; margin-bottom: 4px; }
+  .start { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+  .start b { font-size: 44px; line-height: 1.3; font-weight: 400; }
+  .hide { display: none !important; }
+
+  /* tema profissional */
+  :root { --bg: #111216; --panel: #17181d; --raise: #1f2128; --line: #2a2c35; --text: #e8e9ee; --dim: #8d92a3; --accent: #6366f1; --accent-soft: #6366f126; --ui: "Inter", "Segoe UI Variable Text", "Segoe UI", sans-serif; --title: "Space Grotesk", "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+  body { font-family: var(--ui); font-size: 12.5px; background: var(--bg); -webkit-font-smoothing: antialiased; }
+  svg.i { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  button, select, input { border-radius: 7px; background: var(--raise); border-color: var(--line); font-weight: 500; }
+  button, summary.primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  button:hover { background: #282a33; border-color: #3a3d49; } button:active { transform: none; background: #30323d; }
+  button.on, .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; box-shadow: none; }
+  button.on:hover, .primary:hover { background: #7477f5; }
+  .glass { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: none; }
+  header, .side, .dock > .glass { backdrop-filter: none; }
+  header { top: 0; left: 0; right: 0; height: 52px; padding: 0 12px; flex-wrap: nowrap; border-width: 0 0 1px; border-radius: 0; gap: 8px; }
+  header button { background: transparent; border-color: transparent; } header button:hover { background: var(--raise); }
+  header button.on { background: var(--accent); } header input { background: var(--bg); }
+  .logo { font-family: var(--title); font-size: 15px; letter-spacing: -.01em; white-space: nowrap; }
+  .logo i { width: 28px; height: 28px; border-radius: 7px; background: var(--accent); color: #fff; }
+  .seg { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; }
+  .seg button { padding: 4px 11px; }
+  .group { border-left: 1px solid var(--line); padding-left: 8px; }
+  .menu { background: var(--raise); border-radius: 10px; }
+  .menu button { align-items: flex-start; }
+  .side { top: 52px; bottom: 0; border-radius: 0; border-width: 0; }
+  #left { left: 0; width: 340px; border-right-width: 1px; }
+  #right { right: 0; width: 300px; border-left-width: 1px; }
+  #view { inset: 52px 300px 0 340px; background: radial-gradient(ellipse at 50% 42%, #2a2d39 0%, #181a21 55%, #111216 100%); }
+  #cats { background: var(--bg); padding: 8px 5px; gap: 2px; }
+  #cats button { width: 62px; flex-direction: column; gap: 5px; padding: 9px 2px; font-size: 10px; color: var(--dim); }
+  #cats button svg.i { width: 20px; height: 20px; }
+  #cats button:hover { color: var(--text); background: var(--raise); }
+  #cats button.on { background: var(--accent-soft); color: #c7c9ff; }
+  .scroll { padding: 14px; gap: 10px; }
+  h2 { font-family: var(--title); font-size: 15px; font-weight: 600; }
+  h3 { font-size: 10.5px; font-weight: 600; letter-spacing: .09em; }
+  .card { background: transparent; border-width: 0 0 1px; border-radius: 0; padding: 4px 0 14px; }
+  p.card { border-width: 1px; border-style: dashed; border-radius: 8px; padding: 12px; }
+  #gallery button, .start button { border-radius: 9px; background: var(--raise); font-size: 11.5px; flex-direction: column; }
+  #gallery button:hover, .start button:hover { transform: none; border-color: var(--accent); box-shadow: none; background: #262834; }
+  .tabs { padding: 0 8px; gap: 0; }
+  .tabs button { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 12px 4px; color: var(--dim); }
+  .tabs button:hover { background: transparent; color: var(--text); }
+  .tabs button.on { background: transparent; color: var(--text); border-bottom-color: var(--accent); }
+  .chips button { justify-content: flex-start; padding: 8px 10px; font-size: 11.5px; }
+  .chips button.on, .pad button.on { background: var(--accent-soft); border-color: var(--accent); color: #d5d6ff; }
+  .pad button { flex-direction: column; gap: 3px; font-size: 11px; padding: 8px 2px; }
+  #list div.on { background: var(--accent-soft); color: var(--text); }
+  #tools { left: 352px; top: 64px; padding: 4px; gap: 2px; max-height: calc(100vh - 130px); }
+  #tools button { min-width: 40px; width: 40px; height: 40px; padding: 0; background: transparent; border-color: transparent; position: relative; }
+  #tools button:hover { background: var(--raise); } #tools button.on { background: var(--accent); }
+  #tools button svg.i { width: 18px; height: 18px; }
+  #tools button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dock { left: 340px; right: 300px; }
+  #viewbar button { background: transparent; border-color: transparent; padding: 6px 8px; } #viewbar button:hover { background: var(--raise); }
+  #viewbar button.on { background: var(--accent-soft); color: #c7c9ff; }
+  #msg { background: var(--raise); color: var(--text); border-color: var(--accent); border-radius: 8px; box-shadow: 0 8px 24px #0008; }
+  #swatches button { border-radius: 6px; } #swatches button:hover { transform: scale(1.1); }
+  dialog { background: var(--panel); border-radius: 14px; }
+  dialog h2 { font-size: 22px; }
+  .start button { padding: 18px 4px; gap: 10px; font-size: 12.5px; }
+  .start svg.i { width: 34px; height: 34px; stroke-width: 1.3; color: #a5a8ff; }
+  @media (max-width: 1100px) {
+    #left { width: 290px; } #right { width: 250px; } #view { inset: 52px 250px 0 290px; } #tools { left: 302px; } .dock { left: 290px; right: 250px; }
+    .logo span, .group span, #helpBtn span { display: none; } #name { width: 110px !important; }
+  }
+  @media (max-width: 1280px) { .logo span, .group span { display: none; } #viewbar { flex-wrap: nowrap; padding: 4px; gap: 1px; } #viewbar button { padding: 6px 7px; } #viewbar svg.i { display: none; } }
+  #showbar { position: fixed; z-index: 3; left: 412px; right: 312px; top: 62px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; padding: 5px; }
+  #showbar button, #showbar select { padding: 4px 8px; font-size: 11.5px; }
+  #showbar > button { background: transparent; border-color: transparent; }
+  #showbar > button.on { background: var(--accent-soft); color: #c7c9ff; }
+  #view.light { background: radial-gradient(ellipse at 50% 42%, #fff 0%, #cfd3df 100%); }
+  #view.sky { background: linear-gradient(#5ea3ee, #b9dcff 60%, #7fbf6a 60%, #4f8a3f); }
+  #view.green { background: #00b140; }
+  #view.light ~ .dock #hint { color: #333; text-shadow: none; }
+  #manual { width: min(680px, 94vw); height: min(720px, 88vh); }
+  #manual[open] { display: flex; flex-direction: column; gap: 12px; }
+  #helpList { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+  #helpList h3 { margin-top: 12px; }
+  .entry { display: flex; gap: 10px; align-items: center; background: var(--raise); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+  .entry p { flex: 1; color: var(--dim); } .entry b { display: block; color: var(--text); }
+  .flash { outline: 3px solid #ffd166 !important; outline-offset: 2px; }
+  .mine { display: flex; flex-direction: column; gap: 3px; } .mine .del { font-size: 11px; padding: 3px; }
+  @media (max-width: 1100px) { #showbar { left: 352px; right: 258px; } #manualBtn span { display: none; } }
+  #view { background-size: cover; background-position: center; }
+  #view.checker { background: repeating-conic-gradient(#3a3d46 0 25%, #2b2e36 0 50%) 0 0/24px 24px; }
+  #sceneMenu { position: relative; }
+  #sceneMenu summary { list-style: none; display: flex; gap: 6px; align-items: center; padding: 4px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--raise); color: var(--text); font-size: 11.5px; font-weight: 500; }
+  #sceneMenu summary::-webkit-details-marker { display: none; }
+  #scenes { display: grid; grid-template-columns: repeat(3, 1fr); width: 420px; max-height: 68vh; }
+  #scenes button { flex-direction: column; padding: 4px; font-size: 10.5px; align-items: center; }
+  #scenes canvas { width: 100%; aspect-ratio: 8 / 5; border-radius: 4px; }
+  #scenes button.on { background: var(--accent); }
+  #right .scroll { min-height: 0; }
+  #layers { flex: 0 0 auto; max-height: 42%; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-top: 1px solid var(--line); background: var(--bg); }
+  #layers > .row button { padding: 3px 7px; }
+  #list { overflow-y: auto; min-height: 44px; max-height: none; display: flex; flex-direction: column; gap: 3px; }
+  #list:empty::after { content: "Nenhuma camada. Escolha um modelo à esquerda."; color: var(--dim); }
+  #list div { padding: 0; gap: 0; border-radius: 0; cursor: default; display: block; background: none; }
+  #list div::before { content: none; }
+  #list div:hover { background: none; }
+  #list .layer { display: flex; align-items: center; gap: 4px; padding: 3px 4px; background: var(--raise); border: 1px solid var(--line); border-radius: 7px; cursor: pointer; }
+  #list .layer.on { background: var(--accent-soft); border-color: var(--accent); }
+  #list .layer.off canvas, #list .layer.off .label { opacity: .35; }
+  #list .layer button { padding: 4px; background: transparent; border-color: transparent; }
+  #list .layer button:hover { background: #ffffff18; }
+  #list .layer canvas { width: 36px; height: 27px; background: #0005; border-radius: 4px; }
+  #list .label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #list .piece { padding: 3px 8px 3px 30px; cursor: pointer; color: var(--dim); border-radius: 5px; }
+  #list .piece.on { color: var(--text); background: var(--accent-soft); }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .9-1 1.700M12 17h.01"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.500-2"/></symbol><symbol id="i-hidden" viewBox="0 0 24 24"><path d="M3 3l18 18M10 5.200A11 11 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.700M6.500 6.800C3.700 8.700 2 12 2 12s4 7 10 7c1.500 0 3-.4 4.200-1"/></symbol><symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></symbol><symbol id="i-new" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></symbol><symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 3 10l5 5"/><path d="M3 10h11a6 6 0 0 1 0 12h-3"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 5 5 5-5 5"/><path d="M21 10H10a6 6 0 0 0 0 12h3"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol><symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol><symbol id="i-cursor" viewBox="0 0 24 24"><path d="m5 3 14 7-6 2-2 7z"/></symbol><symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 0 1 4 4L8 20l-5 1 1-5z"/><path d="m15 5 4 4"/></symbol><symbol id="i-eraser" viewBox="0 0 24 24"><path d="m7 21-4-4a2 2 0 0 1 0-3L13 4a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-9 9z"/><path d="M22 21H7M8 9l8 8"/></symbol><symbol id="i-bucket" viewBox="0 0 24 24"><path d="m10 3 9 9-7 7a2 2 0 0 1-3 0l-5-5a2 2 0 0 1 0-3l7-7M5 11h13"/><path d="M20 15s2 2.5 2 4a2 2 0 0 1-4 0c0-1.5 2-4 2-4z"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="m14 7 3 3M16 3a2.5 2.5 0 0 1 4 4l-3 3-4-4z"/><path d="M13 7 4 16v4h4l9-9"/></symbol><symbol id="i-noise" viewBox="0 0 24 24"><path d="M4 4h4v4H4zM14 4h4v4h-4zM9 9h4v4H9zM4 14h4v4H4zM14 14h4v4h-4z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.500 0 2-1 2-2 0-1.500 1-2 2-2h2a3 3 0 0 0 3-3c0-6-4-11-9-11z"/><path d="M7.5 11h.01M10 7h.01M15 7h.01"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M19 3v4M17 5h4M19 17v4M17 19h4"/></symbol><symbol id="i-hat" viewBox="0 0 24 24"><path d="M7 16V6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v10M3 16h18v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM7 12h10"/></symbol><symbol id="i-glasses" viewBox="0 0 24 24"><circle cx="6.500" cy="14" r="3.500"/><circle cx="17.500" cy="14" r="3.500"/><path d="M10 14a2 2 0 0 1 4 0M3 14l2-8h2M21 14l-2-8h-2"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z"/></symbol><symbol id="i-wing" viewBox="0 0 24 24"><path d="M3 5c8 0 17 2 18 5-2 1-4 1-5 1 1 1 2 2 2 3-2 1-4 0-5 0 0 1 1 2 1 3-3 1-8-2-9-5-1-2-2-5-2-7z"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM9 4V3h6v1M8 14h8v7M8 14v7"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.500" transform="rotate(-25 12 12)"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.500v9L12 21l-8-4.500v-9z"/><path d="m4 7.500 8 4.500 8-4.500M12 12v9"/></symbol><symbol id="i-cape" viewBox="0 0 24 24"><path d="M8 3h8l1 4 3 13c-3-1-5 1-8 1s-5-2-8-1L7 7z"/><path d="M7 7h10"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m21 16-5-5L5 20"/></symbol><symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-fwd" viewBox="0 0 24 24"><path d="M17 7 7 17M7 9v8h8"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol><symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 3v18M8 7 3 17h5zM16 7l5 10h-5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M10 11v6M14 11v6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol><symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m7 21 3-7M15 21l-2-6-3-3 1-5 4 4 3 1M11 7 7 9v4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.500"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 9c3-4 6-4 10 0s7 4 10 0M2 16c3-4 6-4 10 0s7 4 10 0"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C4 9 11 4 20 4c0 10-5 16-13 15M5 21c2-6 6-9 10-11"/></symbol><symbol id="i-tail" viewBox="0 0 24 24"><path d="M5 20c8 0 4-8 9-12s7-1 5 2"/></symbol><symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.200M20 4v5h-5"/></symbol><symbol id="i-float" viewBox="0 0 24 24"><path d="M12 3v11M8 7l4-4 4 4M6 19h12"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S3 15 3 9a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 6-9 11-9 11z"/></symbol><symbol id="i-swing" viewBox="0 0 24 24"><path d="M12 3v10M4 19c5 3 11 3 16 0M4 19l1-4M20 19l-1-4"/><circle cx="12" cy="15" r="2"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 2h6s0-1 1-2a6 6 0 0 0-4-10z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.700 5.600 6.100.900-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100-4.400-4.300 6.100-.900z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol></svg>
+<div id="view"><canvas id="gl" aria-label="Visualização 3D"></canvas></div>
+<header class="glass">
+  <div class="logo"><i><svg class="i"><use href="#i-logo"/></svg></i><span>Estúdio de Cosméticos</span></div>
+  <div class="seg"><button id="tabModel" class="on"><svg class="i"><use href="#i-cube"/></svg><span>Cosméticos 3D</span></button><button id="tabCape"><svg class="i"><use href="#i-cape"/></svg><span>Capas</span></button></div>
+  <input id="name" value="Meu Cosmetico" aria-label="Nome do projeto" style="width:150px">
+  <div class="group"><button id="newBtn"><svg class="i"><use href="#i-new"/></svg><span>Novo</span></button><button id="openBtn"><svg class="i"><use href="#i-open"/></svg><span>Abrir</span></button><button id="saveBtn"><svg class="i"><use href="#i-save"/></svg><span>Salvar</span></button></div>
+  <div class="group"><button id="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer"><svg class="i"><use href="#i-undo"/></svg></button><button id="redo" title="Refazer (Ctrl+Y)" aria-label="Refazer"><svg class="i"><use href="#i-redo"/></svg></button></div>
+  <button id="manualBtn" class="push" title="Central de ajuda (F1)"><svg class="i"><use href="#i-help"/></svg><span>Ajuda</span></button>
+  <button id="helpBtn" title="Tela inicial e ajuda"><svg class="i"><use href="#i-home"/></svg><span>Início</span></button>
+  <details id="exportMenu">
+    <summary class="primary"><svg class="i"><use href="#i-export"/></svg><span>Exportar</span></summary>
+    <div class="menu model">
+      <button data-exp="zip">Pacote completo (.zip)<small>Todos os formatos de uma vez</small></button>
+      <button data-exp="bbmodel">Blockbench<small>.bbmodel para editar mais</small></button>
+      <button data-exp="bedrock">Bedrock<small>Geometria, animação e textura</small></button>
+      <button data-exp="java">Java (cabeça)<small>Modelo de item para resource pack</small></button>
+      <button data-exp="obj">OBJ<small>Para outros programas 3D</small></button>
+      <button data-exp="png">Só a textura<small>PNG</small></button>
+    </div>
+    <div class="menu cape hide">
+      <button id="expYin">Capa para Yin Client<small>PNG 160×256. No jogo: Cosméticos → Capas → Escolher imagem</small></button>
+      <button id="expVan">Capa OptiFine / vanilla<small>Resolução escolhida abaixo</small></button>
+      <button id="expAnim">Capa animada<small>Quadros empilhados, para mods que aceitam (ex.: MinecraftCapes)</small></button>
+      <label>Resolução OptiFine<select id="hd"><option value="1">64×32</option><option value="2">128×64</option><option value="4">256×128</option><option value="8" selected>512×256</option></select></label>
+    </div>
+  </details>
+</header>
+
+<aside id="left" class="side glass">
+  <nav id="cats" class="model" aria-label="Categorias"></nav>
+  <div class="scroll">
+    <h2 class="model" id="catTitle"></h2>
+    <div id="gallery" class="model"></div>
+    <div class="row fill model hide" id="imports"><button id="voxBtn" title="Transforma um PNG pequeno em peças 3D"><svg class="i"><use href="#i-image"/></svg><span>Desenho → 3D</span></button><button id="bbBtn"><svg class="i"><use href="#i-import"/></svg><span>Blockbench</span></button></div>
+    <div class="card cape hide">
+      <h3>1. Fundo</h3>
+      <div class="row"><input type="color" id="bg1" value="#14121f" aria-label="Cor 1"><input type="color" id="bg2" value="#8b7bff" aria-label="Cor 2"><button id="bgSolid">Liso</button><button id="bgGrad">Degradê</button></div>
+      <h3>2. Desenhos prontos</h3>
+      <div class="row fill" id="arts"></div>
+    </div>
+    <div class="card cape hide">
+      <h3>3. Sua imagem</h3>
+      <button id="imgBtn"><svg class="i"><use href="#i-image"/></svg><span>Importar imagem</span></button>
+      <label>Zoom<input type="range" id="iz" min="20" max="400" value="100"></label>
+      <label>Mover para os lados<input type="range" id="ix" min="-160" max="160" value="0"></label>
+      <label>Mover para cima e baixo<input type="range" id="iy" min="-256" max="256" value="0"></label>
+    </div>
+    <div class="card cape hide">
+      <h3>4. Texto ou símbolo</h3>
+      <div class="row"><input id="txt" placeholder="YIN ☯ ★ ♥" style="flex:1;min-width:0" aria-label="Texto"><button id="txtAdd">Escrever</button></div>
+      <label>Tamanho<input type="range" id="tsize" min="12" max="160" value="48"></label>
+      <label>Altura<input type="range" id="ty" min="0" max="256" value="128"></label>
+    </div>
+    <div class="card cape hide">
+      <h3>5. Animação da capa</h3>
+      <select id="capeFx" aria-label="Animação da capa"><option value="none">Parada</option><option value="rainbow">Arco-íris</option><option value="glow">Brilho pulsando</option><option value="wave">Onda de luz</option><option value="shine">Reflexo passando</option><option value="stars">Cintilar</option></select>
+      <p class="dim">O Yin Client usa só a imagem parada.</p>
+    </div>
+  </div>
+</aside>
+
+<aside id="right" class="side glass" data-pane="adjust">
+  <div class="tabs model" role="tablist">
+    <button data-goto="adjust" class="on"><svg class="i"><use href="#i-sliders"/></svg><span>Ajustar</span></button><button data-goto="paint"><svg class="i"><use href="#i-palette"/></svg><span>Pintar</span></button><button data-goto="anim"><svg class="i"><use href="#i-spark"/></svg><span>Animar</span></button>
+  </div>
+  <div class="scroll">
+    <p class="card dim noSel model">Escolha um modelo à esquerda ou clique numa peça no boneco.</p>
+    <div id="props" class="model hide">
+      <div class="card p-scope"><label>Mudanças valem para<select id="scope"><option value="one">Só esta peça</option><option value="group" selected>O conjunto inteiro dela</option><option value="all">Tudo</option></select></label></div>
+      <div class="card p-adjust">
+        <h3>Tamanho</h3>
+        <div class="row fill"><button id="smaller"><svg class="i"><use href="#i-minus"/></svg><span>Diminuir</span></button><button id="bigger"><svg class="i"><use href="#i-plus"/></svg><span>Aumentar</span></button></div>
+        <h3>Posição</h3>
+        <div class="pad">
+          <button data-nudge="1,1"><svg class="i"><use href="#i-up"/></svg><span>Subir</span></button><button data-nudge="2,-1"><svg class="i"><use href="#i-fwd"/></svg><span>Para frente</span></button><button data-nudge="0,1"><svg class="i"><use href="#i-left"/></svg><span>Direita</span></button>
+          <button data-nudge="1,-1"><svg class="i"><use href="#i-down"/></svg><span>Descer</span></button><button data-nudge="2,1"><svg class="i"><use href="#i-back"/></svg><span>Para trás</span></button><button data-nudge="0,-1"><svg class="i"><use href="#i-right"/></svg><span>Esquerda</span></button>
+        </div>
+        <div class="row fill"><button id="dup" title="Ctrl+D"><svg class="i"><use href="#i-copy"/></svg><span>Duplicar</span></button><button id="mir"><svg class="i"><use href="#i-mirror"/></svg><span>Espelhar</span></button><button id="del" title="Delete"><svg class="i"><use href="#i-trash"/></svg><span>Excluir</span></button></div>
+      </div>
+      <button id="keep" class="p-adjust"><svg class="i"><use href="#i-save"/></svg><span>Salvar na coleção</span></button>
+      <details class="card more p-adjust"><summary>Ajuste fino (números)</summary>
+        <label>Nome<input id="pName"></label>
+        <label>Presa em<select id="pPart"></select></label>
+        <h3>Posição X Y Z</h3><div class="grid3" data-vec="from"></div>
+        <h3>Tamanho</h3><div class="grid3" data-vec="size"></div>
+        <h3>Rotação</h3><div class="grid3" data-vec="rot"></div>
+        <h3>Pivô</h3><div class="grid3" data-vec="pivot"></div>
+      </details>
+      <div class="card p-anim">
+        <h3 id="anim-move">Movimento</h3>
+        <select id="aType" class="hide"><option value="none" data-icon="pause">Parado</option><option value="flap" data-icon="wing">Bater asas</option><option value="sway" data-icon="leaf">Balançar</option><option value="wag" data-icon="tail">Abanar</option><option value="spin" data-icon="rotate">Girar</option><option value="orbit" data-icon="orbit">Orbitar</option><option value="float" data-icon="float">Flutuar</option><option value="pulse" data-icon="heart">Pulsar</option><option value="swing" data-icon="swing">Pendular</option></select>
+        <label>Velocidade<input type="range" id="aSpeed" min="0.1" max="3" step="0.1"></label>
+        <label>Força<input type="range" id="aAmp" min="0" max="90" step="1"></label>
+        <label>Atraso<input type="range" id="aPhase" min="0" max="360" step="15"></label>
+        <button id="waveBtn" title="Cada peça do conjunto começa um pouco depois da anterior"><svg class="i"><use href="#i-wave"/></svg><span>Mover em onda</span></button>
+      </div>
+      <div class="card p-anim">
+        <h3 id="anim-fx">Efeito de cor</h3>
+        <select id="fxType" class="hide"><option value="none" data-icon="stop">Nenhum</option><option value="rainbow" data-icon="palette">Arco-íris</option><option value="glow" data-icon="bulb">Brilho</option><option value="wave" data-icon="wave">Onda de luz</option><option value="shine" data-icon="spark">Reflexo</option><option value="stars" data-icon="star">Cintilar</option><option value="blink" data-icon="eye">Piscar</option></select>
+        <label>Ritmo<select id="fxSpeed"><option value="1">Lento</option><option value="2">Médio</option><option value="4">Rápido</option></select></label>
+      </div>
+    </div>
+    <div class="card p-paint">
+      <h3>Cor e pincel</h3>
+      <div class="row"><input type="color" id="color" value="#8b7bff" aria-label="Cor do pincel"><label>Tamanho do pincel<input type="range" id="brush" min="1" max="32" value="1"></label></div>
+      <div id="swatches"></div>
+      <button id="repaint" class="model"><svg class="i"><use href="#i-bucket"/></svg><span>Pintar a peça inteira</span></button>
+    </div>
+    <div class="card p-paint model">
+      <h3>Face de perto</h3>
+      <canvas id="faceCanvas" class="pix" width="8" height="8" aria-label="Editor da face"></canvas>
+      <p class="dim" id="faceTip">Clique numa face no 3D para pintar de perto.</p>
+      <label>Resolução<select id="res"><option value="1">1x (vanilla)</option><option value="2">2x</option><option value="4">4x HD</option><option value="8">8x Ultra HD</option></select></label>
+    </div>
+    <div class="card cape hide">
+      <h3>Sua capa (pinte aqui)</h3>
+      <canvas id="capeCanvas" class="pix" width="160" height="256" aria-label="Editor da capa"></canvas>
+    </div>
+  </div>
+  <section id="layers" class="model" aria-label="Camadas">
+    <div class="row"><h3 style="flex:1">Camadas (<span id="count">0</span> peças)</h3><button id="clear" title="Apagar todas as camadas" aria-label="Limpar tudo"><svg class="i"><use href="#i-trash"/></svg></button></div>
+    <div id="list"></div>
+  </section>
+</aside>
+
+<div class="glass" id="tools">
+  <button data-tool="select" class="on model" title="Escolher (V)"><svg class="i"><use href="#i-cursor"/></svg><span>Escolher</span></button>
+  <button data-tool="move" class="model" title="Mover (M)"><svg class="i"><use href="#i-move"/></svg><span>Mover</span></button>
+  <button data-tool="pencil" title="Lápis (B)"><svg class="i"><use href="#i-pencil"/></svg><span>Lápis</span></button>
+  <button data-tool="eraser" title="Borracha (E)"><svg class="i"><use href="#i-eraser"/></svg><span>Borracha</span></button>
+  <button data-tool="fill" title="Balde (G)"><svg class="i"><use href="#i-bucket"/></svg><span>Balde</span></button>
+  <button data-tool="pick" title="Conta-gotas (I)"><svg class="i"><use href="#i-drop"/></svg><span>Pegar cor</span></button>
+  <button data-tool="shade" title="Dar textura (S)"><svg class="i"><use href="#i-noise"/></svg><span>Textura</span></button>
+</div>
+
+<div class="glass" id="showbar" role="toolbar" aria-label="Visualização">
+  <div class="seg"><button data-body="solid" class="on">Boneco</button><button data-body="ghost">Transparente</button><button data-body="none">Só o cosmético</button></div>
+  <button id="focusBtn">Focar</button><button id="resetBtn">Corpo inteiro</button><button id="spinBtn">Vitrine</button><button id="edgeBtn">Contornos</button>
+  <details id="sceneMenu"><summary><svg class="i"><use href="#i-image"/></svg><span>Cenário</span></summary><div id="scenes" class="menu"></div></details>
+</div>
+
+<div class="dock">
+  <div id="hint"></div>
+  <div class="glass" id="viewbar">
+    <button data-view="0">Frente</button><button data-view="3.14159">Costas</button><button data-view="1.5708">Lado</button>
+    <button id="animBtn" class="on"><svg class="i"><use href="#i-play"/></svg><span>Animar</span></button><button id="walkBtn"><svg class="i"><use href="#i-walk"/></svg><span>Andar</span></button><button id="skinBtn"><svg class="i"><use href="#i-user"/></svg><span>Skin</span></button><button id="shotBtn"><svg class="i"><use href="#i-camera"/></svg><span>Foto</span></button>
+  </div>
+</div>
+<div id="msg" role="status"></div>
+<dialog id="manual" aria-label="Central de ajuda">
+  <div class="row"><h2 style="flex:1">Central de ajuda</h2><form method="dialog"><button>Fechar</button></form></div>
+  <input id="search" type="search" placeholder="Buscar uma função..." aria-label="Buscar na ajuda">
+  <div id="helpList"></div>
+</dialog>
+<dialog id="help">
+  <h2>O que vamos criar hoje?</h2>
+  <p class="dim">Escolha um tipo. Depois: clique num modelo, ajuste, pinte e exporte.</p>
+  <div class="start" id="start"></div>
+  <p class="dim">No 3D: arraste o fundo para girar, roda do mouse para aproximar, Ctrl+Z desfaz.</p><br>
+  <form method="dialog"><button>Continuar de onde parei</button></form>
+</dialog>
+<input type="file" id="file" class="hide">
+<script src="core.js"></script>
+<script src="scenes.js"></script>
+<script src="help.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
