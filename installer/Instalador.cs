@@ -1,4 +1,4 @@
-// Instalador e desinstalador do Estudio de Cosmeticos (instala so para o usuario atual, sem pedir administrador).
+// Instalador e desinstalador do Atelie Voxel (instala so para o usuario atual, sem pedir administrador).
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -8,24 +8,24 @@ using System.Reflection;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Instalador do Estudio de Cosmeticos")]
-[assembly: AssemblyProduct("Estudio de Cosmeticos")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyTitle("Instalador do Atelie Voxel")]
+[assembly: AssemblyProduct("Atelie Voxel")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 static class Instalador
 {
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     static extern bool SetProcessDPIAware();
 
-    const string Nome = "Estúdio de Cosméticos";
-    const string Versao = "1.0.0";
-    const string Chave = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\EstudioDeCosmeticos";
+    const string Nome = "Ateliê Voxel";
+    const string Versao = "1.1.0";
+    const string Chave = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AtelieVoxel";
     const string Desinstalador = "Desinstalar.exe";
     static readonly string[] Arquivos = { "index.html", "app.js", "core.js", "help.js", "scenes.js", "icon.ico" };
 
     static string PastaPadrao
     {
-        get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\Estudio de Cosmeticos"); }
+        get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\Atelie Voxel"); }
     }
 
     [STAThread]
@@ -146,9 +146,9 @@ static class Instalador
         Suave = Color.FromArgb(150, 155, 172), Destaque = Color.FromArgb(99, 102, 241);
 
     static readonly string[,] Fotos = {
-        { "foto1.jpg", "Asas, coroas e muito mais", "Dezenas de modelos prontos para começar." },
+        { "foto1.jpg", "Asas, auréolas e muito mais", "Dezenas de modelos prontos para começar." },
         { "foto2.jpg", "Monte o seu visual", "Chapéus, escudos e auras na mesma cena." },
-        { "foto3.jpg", "Cenários para suas fotos", "Mundos em blocos, com céu, luzes e neve." },
+        { "foto3.jpg", "Cenários para suas fotos", "Mundos em blocos, com céu, água e pôr do sol." },
         { "foto4.jpg", "Do seu jeito", "Construa bloco por bloco, pinte e anime." } };
 
     static Label Rotulo(string texto, int x, int y, int largura, float tamanho, Color cor, string fonte = "Segoe UI")
@@ -238,7 +238,7 @@ static class Instalador
         procurar.Click += delegate
         {
             using (FolderBrowserDialog d = new FolderBrowserDialog())
-                if (d.ShowDialog(f) == DialogResult.OK) caixa.Text = Path.Combine(d.SelectedPath, "Estudio de Cosmeticos");
+                if (d.ShowDialog(f) == DialogResult.OK) caixa.Text = Path.Combine(d.SelectedPath, "Atelie Voxel");
         };
         CheckBox area = Opcao("Criar atalho na área de trabalho", 228);
         paginas[1].Controls.AddRange(new Control[] { caixa, procurar, area, Rotulo("Um atalho no menu Iniciar também é criado.", 34, 262, 420, 9.5f, Suave),
