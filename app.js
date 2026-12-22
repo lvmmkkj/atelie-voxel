@@ -761,7 +761,7 @@ function drawWorld(aspect) {
 // halos de luz e particulas, sempre de frente para a camera
 function drawEffects(t) {
   if (!env) return;
-  const { right, up } = basis(), board = (out, p, size, uv) => quad(out, [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => p.map((v, i) => v + (right[i] * a + up[i] * b) * size)), uv, 1);
+  const { right, up, back, eye } = basis(), board = (out, p, size, uv) => quad(out, [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => p.map((v, i) => v + (right[i] * a + up[i] * b) * size)), uv, 1);
   gl.depthMask(false);
   const add = () => gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   add();
@@ -779,7 +779,8 @@ function drawEffects(t) {
     for (let i = 0; i < fx.n; i++) {
       const y = ((hash(i) * 140 - t * fx.fall * (0.6 + hash(i + 7))) % 140 + 140) % 140;
       const x = (hash(i + 1) - 0.5) * 300 + Math.sin(t * 0.7 + i) * fx.drift, z = (hash(i + 2) - 0.5) * 300 + Math.cos(t * 0.5 + i * 2) * fx.drift;
-      if (Math.hypot(x, z) > 22) board(out, [x, y, z], fx.size, uv);
+      // colada na camera, uma particula cobriria a tela
+      if (Math.hypot(x, z) > 22 && dot([eye[0] - x, eye[1] - y, eye[2] - z], back) > 70) board(out, [x, y, z], fx.size, uv);
     }
     send(out, tex.blocks);
   }

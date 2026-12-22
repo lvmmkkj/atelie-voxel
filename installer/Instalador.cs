@@ -10,7 +10,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Instalador do Atelie Voxel")]
 [assembly: AssemblyProduct("Atelie Voxel")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
 
 static class Instalador
 {
@@ -18,7 +18,7 @@ static class Instalador
     static extern bool SetProcessDPIAware();
 
     const string Nome = "Ateliê Voxel";
-    const string Versao = "1.1.0";
+    const string Versao = "1.1.1";
     const string Chave = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AtelieVoxel";
     const string Desinstalador = "Desinstalar.exe";
     static readonly string[] Arquivos = { "index.html", "app.js", "core.js", "help.js", "scenes.js", "icon.ico" };
@@ -45,7 +45,7 @@ static class Instalador
         try
         {
             if (remover) return Remover(Path.GetDirectoryName(Application.ExecutablePath), silencioso);
-            if (silencioso) { Instalar(pasta ?? PastaPadrao, atalhos, atalhos); return 0; }
+            if (silencioso) { Console.Error.WriteLine(Instalar(pasta ?? PastaPadrao, atalhos, atalhos)); return 0; }
             Application.Run(Janela(pasta ?? PastaPadrao));
             return 0;
         }
@@ -76,7 +76,7 @@ static class Instalador
         if (progresso != null) progresso(75, "Criando atalhos");
         foreach (string atalho in areaDeTrabalho ? new[] { AtalhoMenu, AtalhoArea } : new[] { AtalhoMenu })
             try { Atalho(atalho, pasta); }
-            catch (Exception) { aviso = "Um atalho não pôde ser criado."; }
+            catch (Exception e) { aviso = "Um atalho não pôde ser criado: " + e.Message; }
         if (progresso != null) progresso(90, "Registrando o programa");
         try
         {
@@ -93,7 +93,7 @@ static class Instalador
                 k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
             }
         }
-        catch (Exception) { aviso = (aviso + " O programa não entrou na lista de aplicativos do Windows; para remover, use o Desinstalar.exe.").Trim(); }
+        catch (Exception e) { Console.Error.WriteLine(e.Message); aviso = (aviso + " O programa não entrou na lista de aplicativos do Windows; para remover, use o Desinstalar.exe.").Trim(); }
         if (progresso != null) progresso(100, "Concluído");
         return aviso;
     }
