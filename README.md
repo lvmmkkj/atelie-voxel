@@ -10,7 +10,7 @@ Crie cosméticos para Minecraft: chapéus, asas, escudos, auras, pets e capas, c
 2. Execute e siga o assistente. Não precisa de administrador.
 3. Abra pelo atalho na área de trabalho ou no menu Iniciar.
 
-O instalador não é assinado digitalmente: o Windows ou o antivírus podem pedir confirmação ou bloquear.
+O instalador é assinado com um certificado próprio (`CN=lvmmkkj`, impressão digital `E545C69E17A462CFCD1F304A2FEFEC49EC689670`), não emitido por uma autoridade reconhecida. Por isso o Windows ou o antivírus ainda podem pedir confirmação ou bloquear.
 Para remover, use "Aplicativos instalados" do Windows ou o `Desinstalar.exe` da pasta de instalação.
 
 Sem instalar: baixe o código e abra o `index.html` no Edge ou no Chrome.
@@ -46,6 +46,7 @@ node core.test.js
 
 ```powershell
 .\installer\build.ps1
+.\installer\sign.ps1
 ```
 
 Projeto de fãs, sem vínculo com a Mojang ou a Microsoft.
