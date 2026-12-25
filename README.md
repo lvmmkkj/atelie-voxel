@@ -71,4 +71,4 @@ Licença [MIT](LICENSE). Projeto de fãs, sem vínculo com a Mojang ou a Microso
 ---
 
 <!-- assinatura -->
-Feito por **lucas.vmm** (yngs_) · [yngs.dev](https://yngs.dev)
+Feito por **lucas.vmm** (yngs_) · [yngs.dev](https://yngs.dev) · [Yin Client](https://lvmmkkj.github.io/Yin-Client/) · [Poin](https://poin.yngs.dev)
