@@ -67,3 +67,8 @@ node core.test.js
 ---
 
 Licença [MIT](LICENSE). Projeto de fãs, sem vínculo com a Mojang ou a Microsoft.
+
+---
+
+<!-- assinatura -->
+Feito por **Lucas Vinicius de Moura Medeiros** ([lvmmkkj](https://github.com/lvmmkkj) · yngs_ · yngskkj · yangss666 · lucas.vmm) · [yngs.dev](https://yngs.dev)
