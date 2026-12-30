@@ -1,0 +1,38 @@
+name: Publicar
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testar
+        run: node core.test.js
+      - name: Carregar o certificado
+        shell: powershell
+        env:
+          CERT_PFX: ${{ secrets.CERT_PFX }}
+          CERT_SENHA: ${{ secrets.CERT_SENHA }}
+        run: |
+          if (-not $env:CERT_PFX) { throw 'Falta o segredo CERT_PFX: rode installer\enviar-certificado.ps1' }
+          $pfx = "$env:RUNNER_TEMP\cert.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CERT_PFX))
+          Import-PfxCertificate $pfx -CertStoreLocation Cert:\CurrentUser\My -Password (ConvertTo-SecureString $env:CERT_SENHA -AsPlainText -Force) | Out-Null
+          Remove-Item $pfx
+      - name: Compilar o instalador
+        shell: powershell
+        run: ./installer/build.ps1
+      - name: Publicar
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $versao = (Select-String -Path installer/Instalador.cs -Pattern 'Versao = "([0-9.]+)"').Matches[0].Groups[1].Value
+          gh release create "v$versao" dist/Instalador-Atelie-Voxel.exe --target $env:GITHUB_SHA --title "Ateliê Voxel $versao" --notes ""

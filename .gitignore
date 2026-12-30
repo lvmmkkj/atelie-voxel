@@ -1,0 +1,4 @@
+dist/
+*.log
+installer/lib/
+_backups/

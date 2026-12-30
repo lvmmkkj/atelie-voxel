@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ateliê Voxel · yngs.dev</title>
+<style>
+:root { --bg: #17191d; --panel: #21252b; --raised: #1c2026; --line: #181a1f; --text: #cacad4; --dim: #848891; --accent: #3e90ff; --soft: #3e90ff33; --mint: #9fc6ff; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg); color: var(--text); font: 12.5px/1.35 "Segoe UI Variable Text", "Segoe UI", sans-serif; display: grid; grid-template: 36px 52px 1fr 24px / 288px 1fr 300px; grid-template-areas: "menu menu menu" "tools tools tools" "left view right" "status status status"; }
+button, input, select { font: inherit; color: inherit; background: var(--raised); border: 1px solid transparent; border-radius: 5px; padding: 4px 8px; }
+button { cursor: pointer; } button:hover { border-color: var(--line); background: #2a2638; } button.on { background: var(--accent); color: #fff; }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 1px; }
+input[type=number] { width: 100%; min-width: 0; } input[type=color] { padding: 0; width: 100%; height: 34px; } input[type=range] { width: 100%; accent-color: var(--accent); padding: 0; }
+input[type=checkbox] { accent-color: var(--accent); }
+#menu { grid-area: menu; display: flex; align-items: center; gap: 2px; padding: 0 8px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 650; margin-right: 12px; } .brand b { width: 16px; height: 16px; background: linear-gradient(135deg, var(--accent), var(--mint)); border-radius: 4px; transform: rotate(45deg) scale(.82); } .brand small { color: var(--dim); font-weight: 400; }
+details.m { position: relative; } details.m > summary { list-style: none; cursor: pointer; padding: 5px 10px; border-radius: 5px; } details.m[open] > summary, details.m > summary:hover { background: var(--soft); }
+.drop { position: absolute; z-index: 20; top: 30px; left: 0; min-width: 250px; max-height: calc(100vh - 60px); overflow: auto; background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 4px; box-shadow: 0 14px 36px #000a; }
+.drop button { display: flex; width: 100%; justify-content: space-between; gap: 18px; background: none; text-align: left; } .drop button:hover { background: var(--soft); } .drop kbd { color: var(--dim); font: 11px inherit; } .drop hr { border: 0; border-top: 1px solid var(--line); margin: 4px; }
+#name { margin-left: auto; width: 220px; text-align: center; } #modes { display: flex; gap: 2px; margin-left: 12px; }
+#tools { grid-area: tools; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: var(--panel); border-bottom: 1px solid var(--line); overflow-x: auto; white-space: nowrap; }
+#tools .sep { width: 1px; height: 22px; background: var(--line); margin: 0 6px; } #tools label { display: flex; gap: 6px; align-items: center; color: var(--dim); } #tools input[type=number] { width: 58px; } #tools input[type=range] { width: 90px; }
+aside { background: var(--panel); overflow: auto; min-height: 0; } #left { grid-area: left; border-right: 1px solid var(--line); } #right { grid-area: right; border-left: 1px solid var(--line); display: flex; flex-direction: column; }
+h3 { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--dim); font-weight: 600; padding: 9px 10px 5px; display: flex; justify-content: space-between; align-items: center; }
+.pad { padding: 0 10px 8px; display: grid; gap: 6px; }
+#uv { width: 100%; aspect-ratio: 1; image-rendering: pixelated; cursor: crosshair; background: repeating-conic-gradient(#1d1b27 0 25%, #14121c 0 50%) 0 0 / 16px 16px; border-block: 1px solid var(--line); }
+#swatches { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; } #swatches button { aspect-ratio: 1; padding: 0; }
+.cats { display: flex; flex-wrap: wrap; gap: 4px; } .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .gallery button { padding: 4px; display: grid; justify-items: center; gap: 2px; } .gallery canvas { width: 100%; }
+.xyz { display: grid; grid-template-columns: 60px 1fr 1fr 1fr; gap: 4px; align-items: center; } .xyz span { color: var(--dim); } .xyz input:nth-of-type(1) { border-left: 2px solid #ff5d6c; } .xyz input:nth-of-type(2) { border-left: 2px solid var(--mint); } .xyz input:nth-of-type(3) { border-left: 2px solid #4d9bff; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; } .row > * { flex: 1; }
+#outliner { flex: 1; overflow: auto; min-height: 160px; padding-bottom: 8px; }
+.node { display: flex; align-items: center; gap: 6px; padding: 2px 8px; cursor: pointer; white-space: nowrap; } .node:hover { background: #ffffff0d; } .node.sel { background: var(--soft); box-shadow: inset 2px 0 var(--accent); }
+.node .label { flex: 1; overflow: hidden; text-overflow: ellipsis; } .node button { background: none; padding: 0 3px; border: 0; color: var(--dim); } .node .twist { width: 14px; } .node i { width: 10px; height: 10px; border-radius: 2px; flex: none; } .node.off .label { opacity: .4; }
+#view { grid-area: view; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #1d1a2b, #0e0d14 75%); }
+#gl, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; } #overlay { pointer-events: none; } #overlay circle { pointer-events: auto; cursor: grab; }
+#axes { position: absolute; right: 10px; bottom: 10px; width: 80px; height: 80px; } #axes g { cursor: pointer; }
+#viewbar { position: absolute; left: 8px; top: 8px; display: flex; gap: 3px; flex-wrap: wrap; right: 8px; pointer-events: none; } #viewbar > * { pointer-events: auto; }
+#timeline { position: absolute; left: 0; right: 0; bottom: 0; height: 190px; background: #17151ff2; border-top: 1px solid var(--line); display: flex; flex-direction: column; }
+#tlbar { display: flex; gap: 4px; padding: 6px; border-bottom: 1px solid var(--line); flex-wrap: wrap; align-items: center; } #tlbar input[type=number] { width: 62px; }
+#tracks { overflow: auto; flex: 1; } .track { display: flex; height: 22px; border-bottom: 1px solid var(--line); } .track.sel { background: var(--soft); } .track span { width: 130px; padding: 3px 8px; overflow: hidden; white-space: nowrap; }
+.lane { position: relative; flex: 1; margin: 0 10px; touch-action: none; cursor: pointer; } .lane i { position: absolute; top: 6px; width: 9px; height: 9px; margin-left: -4.5px; background: #ffd25e; transform: rotate(45deg); } .lane u { position: absolute; inset-block: 0; width: 1px; background: #ff5d6c; }
+#view.tl #axes { bottom: 198px; }
+#curves { flex: 1; width: 100%; min-height: 0; touch-action: none; cursor: crosshair; }
+#ref { position: absolute; right: 10px; top: 44px; width: 220px; pointer-events: none; opacity: .5; }
+#status { grid-area: status; display: flex; justify-content: space-between; align-items: center; padding: 0 10px; background: var(--panel); border-top: 1px solid var(--line); color: var(--dim); } #msg { color: var(--mint); }
+.ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tool { display: grid; justify-items: center; gap: 1px; min-width: 52px; padding: 4px 6px; background: none; } .tool small { font-size: 10px; color: var(--dim); } .tool.on small { color: #fff; }
+dialog { margin: auto; width: min(440px, 92vw); background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 18px; box-shadow: 0 30px 80px #000c; } dialog::backdrop { background: #07060bb0; }
+dialog h2 { font-size: 16px; font-weight: 650; margin-bottom: 14px; } .field { display: grid; grid-template-columns: 1fr 180px; align-items: center; gap: 10px; margin-bottom: 8px; } .field input[type=checkbox] { justify-self: start; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; } .actions button { padding: 6px 16px; }
+.results { display: grid; margin-top: 8px; } .results button { display: flex; justify-content: space-between; background: none; text-align: left; padding: 7px 8px; } dialog > input { width: 100%; padding: 8px 10px; } kbd { color: var(--mint); font: 11.5px Consolas, monospace; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; } .sub { color: var(--dim); margin: -10px 0 14px; } .start { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .start button { padding: 16px 10px; border-color: var(--line); }
+::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 5px; border: 2px solid var(--panel); }
+body { grid-template: 30px 34px 42px 1fr 24px / 366px 1fr 316px; grid-template-areas: "menu menu menu" "tabs tabs tabs" "bar bar bar" "left view right" "status status status"; }
+button, select, input { border-radius: 2px; } button { background: transparent; } button:hover { background: #ffffff14; border-color: transparent; }
+input, select { background: var(--raised); }
+#menu { background: var(--bg); border: 0; } details.m > summary { border-radius: 0; font-size: 13.5px; } .drop { border-radius: 0; background: var(--panel); border-color: var(--bg); } .drop button:hover { background: var(--accent); color: #fff; }
+#tabs { grid-area: tabs; display: flex; align-items: end; gap: 2px; background: var(--bg); padding: 0 4px; }
+.ptab { display: flex; align-items: center; gap: 6px; background: var(--panel); height: 30px; padding: 0 8px; border-bottom: 2px solid var(--accent); } .ptab b { width: 10px; height: 14px; background: var(--accent); } .ptab input { background: none; width: 190px; }
+#newTab { font-size: 20px; line-height: 1; height: 30px; }
+#bar { grid-area: bar; display: flex; align-items: center; background: var(--panel); min-width: 0; } #tools { flex: 1; min-width: 0; border: 0; background: none; } #modes { margin: 0 8px; }
+.tool { min-width: 34px; padding: 5px; } .tool small { display: none; } .tool.on { background: var(--accent); }
+#left { display: flex; flex-direction: column; overflow: hidden; border: 0; } #right { border: 0; }
+#uv { flex: none; height: auto; max-height: 45vh; object-fit: contain; border: 0; }
+.texbar { display: flex; justify-content: space-between; padding: 5px 14px; color: var(--dim); }
+.ptabs { display: flex; background: var(--bg); flex: none; } .ptabs button { padding: 6px 14px; text-transform: uppercase; font-size: 12px; letter-spacing: .04em; color: var(--dim); } .ptabs button.on { background: var(--panel); color: var(--text); }
+#paintPanel, #addPanel { flex: 1; overflow: auto; min-height: 0; padding-top: 6px; }
+.texrow { display: flex; align-items: center; gap: 8px; padding: 4px 10px; cursor: pointer; } .texrow.on { background: var(--soft); } .texrow canvas { width: 44px; height: 44px; image-rendering: pixelated; background: var(--raised); } .texrow small { display: block; color: var(--dim); }
+#color { font: 14px Consolas, monospace; padding: 6px 10px; height: auto; } .picker { display: grid; grid-template-columns: 1fr 20px; gap: 8px; } .picker canvas { width: 100%; height: 190px; touch-action: none; cursor: crosshair; }
+#outliner .node { font-size: 13.5px; padding-block: 3px; } .node .ico { width: 15px; height: 15px; flex: none; color: #9fdcff; } .node button .ico { color: var(--dim); }
+#view { background: repeating-conic-gradient(#17191d 0 25%, #15171a 0 50%) 0 0 / 32px 32px; }
+#viewbar { opacity: .85; } #status { background: var(--panel); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<nav id="menu"><div class="brand"><b></b>Ateliê Voxel <small>yngs.dev</small></div><div id="menus" style="display:flex"></div></nav>
+<div id="tabs"><div class="ptab"><b></b><input id="name" aria-label="Nome do projeto"></div><button id="newTab" title="Novo projeto">+</button></div>
+<div id="bar"><div id="tools" role="toolbar" aria-label="Ferramentas"></div><div id="modes"><button data-mode="edit" class="on">Editar</button><button data-mode="paint">Pintar</button><button data-mode="anim">Animar</button></div></div>
+<aside id="left">
+  <canvas id="uv" aria-label="Textura do modelo"></canvas>
+  <div class="texbar"><span id="texName">textura</span><span id="texSize"></span></div>
+  <div class="ptabs"><button data-left="tex" class="on">Texturas</button><button data-left="models">Modelos</button></div>
+  <div id="paintPanel"><div class="row pad"><button id="texAdd">+ variação</button><button id="texImport">Importar</button></div><div id="texList"></div></div>
+  <div id="addPanel" hidden><div class="pad"><div class="cats" id="cats"></div><div class="gallery" id="gallery"></div></div></div>
+</aside>
+<main id="view">
+  <canvas id="gl" aria-label="Visualização 3D"></canvas>
+  <svg id="overlay"></svg>
+  <div id="viewbar"></div>
+  <svg id="axes" viewBox="-40 -40 80 80" aria-label="Vistas"></svg>
+  <img id="ref" alt="Referência" hidden>
+  <section id="timeline" hidden aria-label="Linha do tempo"><div id="tlbar"></div><div id="tracks"></div><canvas id="curves" hidden aria-label="Curvas da animação"></canvas></section>
+</main>
+<aside id="right">
+  <div id="colorPanel" hidden>
+    <div class="ptabs"><button data-color="pick" class="on">Cor</button><button data-color="palette">Paleta</button></div>
+    <div class="pad" id="colorPick"><input id="color" value="#8b5cf6" aria-label="Código da cor" spellcheck="false">
+      <div class="picker"><canvas id="sv" width="256" height="200" aria-label="Saturação e brilho"></canvas><canvas id="hue" width="20" height="200" aria-label="Matiz"></canvas></div></div>
+    <div class="pad" id="palette" hidden><div id="swatches"></div></div>
+  </div>
+  <div id="transform"></div>
+  <h3>Organizador <span class="row" style="flex:none"><button id="newGroup" title="Agrupar (Ctrl+G)">+ grupo</button><button id="newCube" title="Novo cubo (N)">+ cubo</button></span></h3>
+  <div id="outliner" role="tree"></div>
+</aside>
+<footer id="status"><span id="hint"></span><span id="msg" role="status"></span><span><span id="stats"></span> · <span id="fps">60 FPS</span></span></footer>
+<input type="file" id="file" hidden>
+<dialog id="dlg"></dialog>
+<script src="core.js"></script>
+<script src="shapes.js"></script>
+<script src="models.js"></script>
+<script src="view.js"></script>
+<script src="tools.js"></script>
+<script src="extras.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
